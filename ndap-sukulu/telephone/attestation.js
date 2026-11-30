@@ -35,25 +35,34 @@
     ".att-bas p{margin:0;font-size:9.6pt;line-height:1.3;color:#5B6770;text-align:justify}.att-bas p.att-ens{margin-top:1.4mm;color:#012F6B;text-align:left;font-size:9.1pt}.att-ens span{white-space:nowrap}" +
     ".att-sig{flex:none;width:54mm;text-align:center;color:#012F6B;font-size:9.1pt;line-height:1.25}.att-sig span{display:block;font-size:8.8pt;color:#5B6770}" +
     ".att-sig img{display:block;height:20mm;max-width:54mm;margin:.6mm auto 0;object-fit:contain}.att-sig b{display:block}" +
+    ".att-haut img.att-blanc{background:#fff;padding:1.2mm;border-radius:2mm;height:17mm}.att-haut img.att-large{height:10mm;padding:2mm}" +
     "@media print{body.mode-att{background:#fff}.att-outils{display:none}.att{margin:0}}";
   // a : attestation délivrée ; x : { titre, sigle, pied, seuil, enseignant, mention, lien, logo, signature }
   // signature : image de la signature de l'enseignant (adresse data:), facultative. L'image porte le nom du signataire.
   function html(a, x) {
     var segs = String(x.pied || "").split(" · "), contexte = segs.slice(1).filter(function (s) { return !/^©/.test(s); }).join(" · ");
-    var tuiles = [[a.note + " %", "Note du module"], [a.fiches + " / " + a.fiches, "Fiches de chapitre remises"]];
+    // Document propre au cours (cours.yaml, clé « attestation ») : bandeau, logos, titre et qualité du signataire
+    var doc = x.titre_document, qual = x.qualite || "L'enseignant";
+    var haut = x.bandeau
+      ? (x.logo_gauche ? '<img class="att-blanc" src="' + esc(x.logo_gauche) + '" alt="">' : "") + "<div><p>" + esc(x.titre) + "</p><h2>" + esc(x.bandeau) + "</h2></div>" +
+        (x.logo_droite ? '<img class="att-blanc att-large" src="' + esc(x.logo_droite) + '" alt="">' : "")
+      : '<img src="' + esc(x.logo || "maletyon_logo.jpeg") + '" alt="MaletYon"><div><p>Les cours ouverts en audit, sécurité et investigation numérique</p><h2>' +
+        esc(x.titre) + '</h2></div><img src="img/logo-ndap-sukulu.png" alt="NDAP SUKULU">';
+    var tuiles = [[a.note + " %", doc ? "Note du parcours" : "Note du module"], [a.fiches + " / " + a.fiches, "Fiches de chapitre remises"]];
     if (a.labs) tuiles.push([a.labs + " / " + a.labs, "Laboratoires réalisés"]);
     tuiles.push([x.seuil + " %", "Seuil de réussite"]);
-    return '<article class="att"><header class="att-haut"><img src="' + esc(x.logo || "maletyon_logo.jpeg") + '" alt="MaletYon"><div><p>Les cours ouverts en audit, sécurité et investigation numérique</p><h2>' +
-      esc(x.titre) + '</h2></div><img src="img/logo-ndap-sukulu.png" alt="NDAP SUKULU"></header><div class="att-filet"></div>' +
-      '<div class="att-centre"><h1>ATTESTATION DE RÉUSSITE</h1><p class="att-sous">Module ' + a.module + " · " + esc(a.titre) + '</p><p class="att-texte">MaletYon atteste que</p><p class="att-nom">' +
-      esc((a.nom + " " + (a.prenom || "")).trim()) + '</p><p class="att-texte">a validé, le <b>' + esc(dateLongue(a.date)) + "</b>, le module " + a.module + " du cours <b>" + esc(x.titre) + " (" + esc(x.sigle) + ")</b>.</p>" +
+    return '<article class="att"><header class="att-haut">' + haut + '</header><div class="att-filet"></div>' +
+      '<div class="att-centre"><h1>' + esc(doc || "ATTESTATION DE RÉUSSITE") + '</h1><p class="att-sous">' + (doc ? esc(x.sous_titre || a.titre) : "Module " + a.module + " · " + esc(a.titre)) +
+      '</p><p class="att-texte">' + (doc ? esc(qual) + " atteste que" : "MaletYon atteste que") + '</p><p class="att-nom">' +
+      esc((a.nom + " " + (a.prenom || "")).trim()) + '</p><p class="att-texte">a validé, le <b>' + esc(dateLongue(a.date)) + "</b>, " +
+      (doc ? "son parcours <b>" + esc(a.titre) + "</b>" : "le module " + a.module) + " du cours <b>" + esc(x.titre) + " (" + esc(x.sigle) + ")</b>.</p>" +
       '<div class="att-chiffres">' + tuiles.map(function (t) { return "<div><b>" + t[0] + "</b><span>" + t[1] + "</span></div>"; }).join("") + "</div>" +
       '<p class="att-chap"><b>Chapitres évalués :</b> ' + esc((a.chapitres || []).join(" · ")) + "</p></div>" +
       '<footer class="att-bas"><div class="att-qr" data-lien="' + esc(x.lien) + '">' + qr(x.lien) + "</div><div><p>Attestation produite par l'espace enseignant NDAP SUKULU sous le N° <b>" + esc(a.numero) +
       "</b>. Elle atteste un résultat de contrôle continu obtenu à distance, sans surveillance des épreuves. Elle n'est ni un diplôme ni un relevé de notes officiel et n'engage pas l'établissement où le cours est dispensé. " +
       "Son authenticité se vérifie en scannant le code ci-contre." + (x.mention ? " " + esc(x.mention) : "") + "</p>" +
       '<p class="att-ens">' + (x.enseignant && !x.signature ? "<b>Enseignant :</b> " + esc(x.enseignant) + " · " : "") + esc(contexte) + " · <span>" + esc(a.annee) + "</span></p></div>" +
-      (x.signature ? '<div class="att-sig"><span>L\'enseignant</span><img src="' + esc(x.signature) + '" alt="Signature de ' + esc(x.enseignant || "l'enseignant") + '"></div>' : "") +
+      (x.signature ? '<div class="att-sig"><span>' + esc(qual) + '</span><img src="' + esc(x.signature) + '" alt="Signature de ' + esc(x.enseignant || "l'enseignant") + '"></div>' : "") +
       "</footer></article>";
   }
   // Passe la page en mode impression (A4 paysage) ; quitter() remet l'affichage normal.
