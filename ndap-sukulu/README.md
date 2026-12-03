@@ -14,10 +14,10 @@ Trois façons, au choix :
 
 | Situation | Que faire |
 |---|---|
-| **En ligne** (le plus simple) | Ouvrez `https://maletyon.github.io/cours-opj-apj/ndap-sukulu/` dans Edge, Chrome ou Firefox. |
+| **En ligne** (le plus simple) | Ouvrez `https://maletyon.github.io/OPJ-APJ_Cyber/ndap-sukulu/` dans Edge, Chrome ou Firefox. |
 | **Sur un ordinateur, sans Internet** | Téléchargez [`NDAP_SUKULU_OPJ-APJ_ordinateur.zip`](NDAP_SUKULU_OPJ-APJ_ordinateur.zip), décompressez-le, puis double-cliquez sur `NDAP_SUKULU_OPJ-APJ.html`. Double-cliquez une fois sur `Creer_raccourci_Bureau.cmd` pour avoir une icône sur le Bureau. |
-| **Sur un téléphone** | Ouvrez `https://maletyon.github.io/cours-opj-apj/ndap-sukulu/telephone/`, puis, dans le menu du navigateur, « Ajouter à l'écran d'accueil ». Les fiches fonctionnent ensuite sans réseau ; les labs ne sont proposés que sur ordinateur. |
-| **Si l'adresse est bloquée** par le réseau (page « Web Page Blocked », « connexion réinitialisée ») | Certains pare-feu d'école ou d'entreprise bloquent les sites `github.io`. Utilisez l'adresse de secours `https://raw.githack.com/MaletYon/cours-opj-apj/main/ndap-sukulu/` (téléphone : ajoutez `telephone/` à la fin), ou téléchargez l'archive depuis GitHub : `https://github.com/MaletYon/cours-opj-apj/raw/main/ndap-sukulu/NDAP_SUKULU_OPJ-APJ_ordinateur.zip`, puis travaillez hors ligne. |
+| **Sur un téléphone** | Ouvrez `https://maletyon.github.io/OPJ-APJ_Cyber/ndap-sukulu/telephone/`, puis, dans le menu du navigateur, « Ajouter à l'écran d'accueil ». Les fiches fonctionnent ensuite sans réseau ; les labs ne sont proposés que sur ordinateur. |
+| **Si l'adresse est bloquée** par le réseau (page « Web Page Blocked », « connexion réinitialisée ») | Certains pare-feu d'école ou d'entreprise bloquent les sites `github.io`. Utilisez l'adresse de secours `https://raw.githack.com/MaletYon/OPJ-APJ_Cyber/main/ndap-sukulu/` (téléphone : ajoutez `telephone/` à la fin), ou téléchargez l'archive depuis GitHub : `https://github.com/MaletYon/OPJ-APJ_Cyber/raw/main/ndap-sukulu/NDAP_SUKULU_OPJ-APJ_ordinateur.zip`, puis travaillez hors ligne. |
 
 ### 2. Se connecter
 
@@ -53,10 +53,10 @@ L'enseignant travaille dans l'**espace enseignant**, une application séparée q
 3. **Contenus** (facultatif) : régler durées et tentatives, désactiver une évaluation, ajouter des questions ou des labs, puis « Publier les ajouts » pour obtenir `ajouts.js`.
 4. **Publier** : déposer `identifiants.js` (et `ajouts.js`) dans `Prototypes\Ndap Sukulu\cours\OPJ-APJ\`, puis lancer :
    ```
-   py outils\construire.py OPJ-APJ --publier "<chemin du dépôt cours-opj-apj>"
+   py outils\construire.py OPJ-APJ --publier "<chemin du dépôt OPJ-APJ_Cyber>"
    ```
    Le dossier `ndap-sukulu/` du dépôt est régénéré (version ordinateur, version téléphone, archive téléchargeable, ce fichier). La publication **est refusée** si un corrigé ou un fichier de l'espace enseignant s'y trouvait.
-5. **Mettre en ligne** : valider (`git add ndap-sukulu`, `git commit`) et pousser (`git push`). La première fois, activer GitHub Pages sur le dépôt : *Settings*, *Pages*, *Deploy from a branch*, branche `main`, dossier `/ (root)`. L'adresse est `https://maletyon.github.io/cours-opj-apj/ndap-sukulu/`.
+5. **Mettre en ligne** : valider (`git add ndap-sukulu`, `git commit`) et pousser (`git push`). La première fois, activer GitHub Pages sur le dépôt : *Settings*, *Pages*, *Deploy from a branch*, branche `main`, dossier `/ (root)`. L'adresse est `https://maletyon.github.io/OPJ-APJ_Cyber/ndap-sukulu/`.
 
 ### Pendant la période
 
