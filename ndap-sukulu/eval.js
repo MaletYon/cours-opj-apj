@@ -191,7 +191,7 @@
     var d = t ? new Date(t) : new Date();
     return d.getFullYear() + "-T" + (Math.floor(d.getMonth() / 3) + 1);
   }
-  function libPeriode(p) { return p === "tout" ? "depuis le début" : p.replace(/^(\d+)-T(\d)$/, function (m, a, t) { return (t === "1" ? "1er" : t + "e") + " trimestre " + a; }); }
+  function libPeriode(p) { return p === "tout" ? "depuis le début" : p.replace(/^(\d+)-T(\d)$/, function (m, a, t) { return ["", "1er trimestre ", "2e trimestre ", "3e trimestre ", "4e trimestre "][+t] + a; }); }   // libellés entiers, traduisibles
   function meilleur(evId, per) {
     var m = null;
     S.sessions.forEach(function (x) {
@@ -1225,7 +1225,7 @@
       else if (a) c += '<p><span class="etiquette avert">obtenue, à accepter</span> ' + (m.acad ? "niveau " + a.niveau + " · note de la partie " : "note du module ") + a.note + " %</p>" +
         '<div class="actions"><button class="btn petit" data-att-accepter="' + cle + '">Accepter cette attestation</button></div>';
       else c += '<p class="doux" style="margin-bottom:0">' + (m.acad ? (m.complet ? "Partie close avec " + pc(m.pct) + ", sous le seuil de " + seuil + " %." : "Partie en cours, note actuelle " + pc(m.pct) + ". L'attestation est remise à la clôture de la partie.") : !m.total ? "Ce module n'a pas d'évaluation." : m.complet ? "Moyenne de " + m.pct + " %, sous le seuil de " + seuil + " %." :
-        m.remis + " évaluation" + (m.remis > 1 ? "s" : "") + " remise" + (m.remis > 1 ? "s" : "") + " sur " + m.total + ".") + "</p>";
+        m.remis + " évaluation" + (m.remis > 1 ? "s" : "") + (m.remis > 1 ? " remises" : " remise") + " sur " + m.total + ".") + "</p>";
       return c + "</div>";
     }).join("");
     cadre("attestations", h);
@@ -1244,7 +1244,8 @@
   // cours.yaml « ressources » : le livre du cours, les documents et les présentations en PDF,
   // chacun à lire en ligne (nouvel onglet) ou à télécharger. Les fichiers scellés sont déchiffrés à la volée.
   function vueRessources() {
-    var R = C.ressources || [], groupes = [];
+    // une ressource marquée « ateliers » n'apparaît qu'aux participants de ces ateliers ; un compte sans atelier (test, formateur) voit tout
+    var R = (C.ressources || []).filter(function (r) { return !r.ateliers || !U.atelier || r.ateliers.indexOf(U.atelier) >= 0; }), groupes = [];
     R.forEach(function (r) { if (groupes.indexOf(r.groupe) < 0) groupes.push(r.groupe); });
     var h = "<h1>Ressources du cours</h1><p class=\"doux\">Chaque ressource s'ouvre dans un nouvel onglet avec <strong>Lire en ligne</strong>. " +
       "<strong>Télécharger</strong> l'enregistre sur votre appareil, pour la consulter hors connexion.</p>";
@@ -1318,6 +1319,15 @@
       '</p><p class="petit doux">Connecté le ' + dateFr(U.ouvert) + ". Fermer l'onglet vous déconnecte.</p>" +
       '<div class="actions"><a class="btn petit second" href="#/deconnexion">Se déconnecter</a></div></div>';
     if (DEMO) h += carteInscription();
+    if (!DEMO && window.NS_CHANGER_MDP) h += '<h2>Changer mon mot de passe</h2><div class="carte">' +
+      '<p class="message avert"><strong>À savoir avant de changer.</strong> Le nouveau mot de passe ne vaut que sur l\'appareil et dans le navigateur où vous l\'avez changé. Sur un autre appareil ou dans un autre navigateur, c\'est toujours le mot de passe remis par votre formateur qui ouvre votre compte. Si vous videz ce navigateur, le nouveau mot de passe est perdu.</p>' +
+      (window.NS_MDP_LOCAL && window.NS_MDP_LOCAL() ? '<p class="petit">Vous avez déjà changé votre mot de passe sur cet appareil.</p>' : "") +
+      '<form id="f-mdp" autocomplete="off">' +
+      '<label class="champ">Mot de passe actuel<input type="password" id="mdp-ancien" autocomplete="current-password" required></label>' +
+      '<label class="champ">Nouveau mot de passe (8 caractères au moins)<input type="password" id="mdp-nouveau" autocomplete="new-password" minlength="8" required></label>' +
+      '<label class="champ">Confirmer le nouveau mot de passe<input type="password" id="mdp-confirme" autocomplete="new-password" minlength="8" required></label>' +
+      '<div class="actions"><button class="btn" type="submit">Changer le mot de passe</button></div></form><p id="msg-mdp"></p>' +
+      '<p class="petit doux">Vos résultats restent lisibles après le changement. Le mode d\'emploi, rubrique « Changer son mot de passe », reprend ces explications.</p></div>';
     if (CFG.protection_donnees && (!DEMO || CFG.protection_donnees.demo)) h += '<h2>Vos données personnelles</h2><div class="carte"><p>' + (S.consentement && S.consentement.accord ? "Consentement donné le " + dateFr(S.consentement.date) + " (note version " + esc(S.consentement.version) + ")." : "Aucun consentement enregistré.") +
       (C.protection_donnees_lien ? ' <a href="' + esc(C.protection_donnees_lien) + '" target="_blank" rel="noopener">Lire la note d\'information</a>' : "") + '</p>' + (CFG.protection_donnees.avertissement_retrait ? '<p class="message avert">' + esc(CFG.protection_donnees.avertissement_retrait) + '</p>' : "") + '<p class="petit doux">Vous pouvez retirer votre consentement à tout moment, sans vous justifier. La plateforme vous sera alors fermée ; écrivez à ' + esc(CFG.protection_donnees.contact || "votre formateur") + " pour demander la suppression de votre compte.</p>" +
       '<div class="actions"><button class="btn petit second" id="cd-retirer" type="button">Retirer mon consentement</button></div></div>';
@@ -1330,10 +1340,21 @@
     h += '<h2>Affichage</h2><div class="carte"><div class="actions" style="margin-top:0">' +
       '<button class="btn petit second" data-theme="">Automatique</button><button class="btn petit second" data-theme="clair">Clair</button>' +
       '<button class="btn petit second" data-theme="sombre">Sombre</button></div></div>';
+    if ((window.NS_LANGUES || []).length > 1) h += '<h2>Langue</h2><div class="carte"><div class="actions" style="margin-top:0">' +
+      window.NS_LANGUES.map(function (l) { return '<button class="btn petit' + (l === (window.NS_LANGUE || "fr") ? "" : " second") + '" data-langue="' + l + '">' + ({ fr: "Français", en: "English" })[l] + "</button>"; }).join("") +
+      '</div><p class="petit doux">L\'interface et les contenus déjà traduits passent dans la langue choisie. Ce qui n\'est pas encore traduit reste en français, qui fait foi. Le choix est retenu sur cet appareil.</p>' +
+      (C.note_traduction ? '<p class="petit doux">' + esc(C.note_traduction) + "</p>" : "") + "</div>";
     h += '<h2>À propos</h2><div class="carte petit">NDAP SUKULU autonome, mode évaluation, édition ' + (TEL ? "téléphone" : "ordinateur") +
       ", version " + esc(D.version) + " du " + esc(D.genere) + ". " + EVALS.length + " évaluations. Vos sessions sont chiffrées sur cet appareil avec votre clé personnelle." +
       "<br>" + esc(C.pied) + "</div>";
     cadre("parametres", h);
+    if ($("f-mdp")) $("f-mdp").onsubmit = async function (ev) {
+      ev.preventDefault();
+      var n = $("mdp-nouveau").value;
+      if (n !== $("mdp-confirme").value) { message("msg-mdp", "Les deux saisies du nouveau mot de passe diffèrent.", "ko"); return; }
+      try { await window.NS_CHANGER_MDP($("mdp-ancien").value, n); $("f-mdp").reset(); message("msg-mdp", "Mot de passe changé. Utilisez-le à votre prochaine connexion sur cet appareil. Ailleurs, le mot de passe remis par votre formateur reste valable.", "ok"); }
+      catch (e) { message("msg-mdp", "Changement refusé : " + e.message + ".", "ko"); }
+    };
     if ($("cd-retirer")) $("cd-retirer").onclick = async function () {
       if (!confirm("Retirer votre consentement ?\n\n" + (CFG.protection_donnees.avertissement_retrait ? CFG.protection_donnees.avertissement_retrait + "\n\n" : "") + "La plateforme vous sera fermée et vous serez déconnecté.")) return;
       S.consentement = { accord: false, version: CFG.protection_donnees.version, date: maintenant() }; (S.consentements = S.consentements || []).push(S.consentement);
@@ -1355,6 +1376,9 @@
         ev.target.value = "";
       };
     }
+    document.querySelectorAll("[data-langue]").forEach(function (b) {
+      b.onclick = function () { if (window.NS_CHOISIR_LANGUE) window.NS_CHOISIR_LANGUE(b.getAttribute("data-langue")); };
+    });
     document.querySelectorAll("[data-theme]").forEach(function (b) {
       b.onclick = function () {
         var t = b.getAttribute("data-theme");
